@@ -1,0 +1,146 @@
+#include <iostream>
+#include <cstdlib>
+#include <cstring>
+#include <algorithm>
+using namespace std;
+
+struct Student {
+    int id;
+    char name[50];
+    float cgpa;
+};
+
+Student *s = NULL;
+int n = 0;
+
+void addStudent() {
+    Student *temp = (Student*)realloc(s, (n + 1) * sizeof(Student));
+
+    if (temp == NULL) {
+        cout << "Memory allocation failed\n";
+        return;
+    }
+
+    s = temp;
+
+    cout << "Enter ID: ";
+    cin >> s[n].id;
+
+    cout << "Enter name: ";
+    cin >> ws;
+    cin.getline(s[n].name, 50);
+
+    cout << "Enter CGPA: ";
+    cin >> s[n].cgpa;
+
+    n++;
+}
+
+void display() {
+    for (int i = 0; i < n; i++) {
+        cout << s[i].id << " " << s[i].name << " " << s[i].cgpa << endl;
+    }
+}
+
+int linearSearch(int id) {
+    for (int i = 0; i < n; i++) {
+        if (s[i].id == id)
+            return i;
+    }
+    return -1;
+}
+
+void sortByID() {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (s[j].id > s[j + 1].id) {
+                swap(s[j], s[j + 1]);
+            }
+        }
+    }
+}
+
+int binarySearch(int id) {
+    int low = 0, high = n - 1;
+
+    while (low <= high) {
+        int mid = (low + high) / 2;
+
+        if (s[mid].id == id)
+            return mid;
+
+        if (s[mid].id < id)
+            low = mid + 1;
+        else
+            high = mid - 1;
+    }
+
+    return -1;
+}
+
+void bubbleSortCGPA() {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (s[j].cgpa > s[j + 1].cgpa) {
+                swap(s[j], s[j + 1]);
+            }
+        }
+    }
+}
+
+void selectionSortName() {
+    for (int i = 0; i < n - 1; i++) {
+        int min = i;
+
+        for (int j = i + 1; j < n; j++) {
+            if (strcmp(s[j].name, s[min].name) < 0) {
+                min = j;
+            }
+        }
+
+        swap(s[i], s[min]);
+    }
+}
+
+int main() {
+    int ch, id, pos;
+
+    do {
+        cout << "\n1.Add 2.Display 3.Search 4.Sort CGPA";
+        cout << "\n5.Sort Name 6.Exit\nChoice: ";
+        cin >> ch;
+
+        if (ch == 1) {
+            addStudent();
+        }
+        else if (ch == 2) {
+            display();
+        }
+        else if (ch == 3) {
+            cout << "Enter ID: ";
+            cin >> id;
+
+            pos = linearSearch(id);
+            cout << "Linear Search: "
+                 << (pos == -1 ? "Not found" : "Found") << endl;
+
+            sortByID();
+
+            pos = binarySearch(id);
+            cout << "Binary Search: "
+                 << (pos == -1 ? "Not found" : "Found") << endl;
+        }
+        else if (ch == 4) {
+            bubbleSortCGPA();
+            cout << "Sorted by CGPA\n";
+        }
+        else if (ch == 5) {
+            selectionSortName();
+            cout << "Sorted by name\n";
+        }
+
+    } while (ch != 6);
+
+    free(s);
+    return 0;
+}
